@@ -1,56 +1,70 @@
 using UnityEngine;
 
-/// <summary>
-/// Fantasminha de algodão-doce: flutua patrulhando e persegue a Lila devagar quando
-/// ela chega perto. Atravessa paredes e NÃO pode ser pisado: é preciso desviar.
-/// </summary>
-[RequireComponent(typeof(Rigidbody2D))]
-public class GhostEnemy : MonoBehaviour
+namespace SugarRushGirl
 {
-    public float patrolDistance = 2.5f;
-    public float patrolSpeed = 1.2f;
-    public float chaseRange = 5f;
-    public float chaseSpeed = 1.8f;
-    public float bobAmplitude = 0.3f;
-
-    Rigidbody2D rb;
-    SpriteRenderer sr;
-    Vector2 home;
-    float t, booCooldown;
-
-    void Awake()
+    [RequireComponent(typeof(Rigidbody2D), typeof(SpriteRenderer))]
+    public class GhostEnemy : MonoBehaviour
     {
-        rb = GetComponent<Rigidbody2D>();
-        sr = GetComponent<SpriteRenderer>();
-        home = transform.position;
-    }
+        [SerializeField] float patrolDistance = 2.5f;
+        [SerializeField] float patrolSpeed = 1.2f;
+        [SerializeField] float chaseRange = 5f;
+        [SerializeField] float chaseSpeed = 1.8f;
+        [SerializeField] float bobAmplitude = 0.3f;
 
-    void FixedUpdate()
-    {
-        float dt = Time.fixedDeltaTime;
-        t += dt;
-        booCooldown -= dt;
-        Vector2 pos = rb.position;
-        Vector2 next;
+        const float LeashMultiplier = 1.6f;
+        const float BooCooldown = 5f;
 
-        var player = PlayerController.Instance;
-        bool chase = player != null
-                     && Vector2.Distance(player.transform.position, pos) < chaseRange
-                     && Vector2.Distance(player.transform.position, home) < chaseRange * 1.6f;
+        Rigidbody2D rb;
+        SpriteRenderer sr;
+        Vector2 home;
+        float elapsed, booTimer;
 
-        if (chase)
+        void Awake()
         {
-            if (booCooldown <= 0f) { AudioManager.Instance.Play("ghost"); booCooldown = 5f; }
-            next = Vector2.MoveTowards(pos, player.transform.position, chaseSpeed * dt);
-        }
-        else
-        {
-            Vector2 target = home + new Vector2(Mathf.Sin(t * patrolSpeed / patrolDistance * 2f) * patrolDistance,
-                                                Mathf.Sin(t * 2.2f) * bobAmplitude);
-            next = Vector2.MoveTowards(pos, target, patrolSpeed * 2f * dt);
+            rb = GetComponent<Rigidbody2D>();
+            sr = GetComponent<SpriteRenderer>();
+            home = transform.position;
         }
 
-        if (Mathf.Abs(next.x - pos.x) > 0.001f) sr.flipX = next.x > pos.x;
-        rb.MovePosition(next);
+        void FixedUpdate()
+        {
+            float dt = Time.fixedDeltaTime;
+            elapsed += dt;
+            booTimer -= dt;
+
+            Vector2 position = rb.position;
+            Vector2 next = TryGetChaseTarget(position, out Vector2 target)
+                ? Vector2.MoveTowards(position, target, chaseSpeed * dt)
+                : Vector2.MoveTowards(position, PatrolTarget(), patrolSpeed * 2f * dt);
+
+            if (Mathf.Abs(next.x - position.x) > 0.001f) sr.flipX = next.x > position.x;
+            rb.MovePosition(next);
+        }
+
+        bool TryGetChaseTarget(Vector2 position, out Vector2 target)
+        {
+            target = default;
+            var player = PlayerController.Instance;
+            if (player == null) return false;
+
+            target = player.transform.position;
+            bool inRange = Vector2.Distance(target, position) < chaseRange;
+            bool nearHome = Vector2.Distance(target, home) < chaseRange * LeashMultiplier;
+            if (!inRange || !nearHome) return false;
+
+            if (booTimer <= 0f)
+            {
+                AudioManager.Instance.Play(Sfx.Ghost);
+                booTimer = BooCooldown;
+            }
+            return true;
+        }
+
+        Vector2 PatrolTarget()
+        {
+            float x = Mathf.Sin(elapsed * patrolSpeed / patrolDistance * 2f) * patrolDistance;
+            float y = Mathf.Sin(elapsed * 2.2f) * bobAmplitude;
+            return home + new Vector2(x, y);
+        }
     }
 }

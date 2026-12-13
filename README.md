@@ -64,15 +64,16 @@ Assets/
   Levels/              mapas ASCII das fases (level1.txt ... level4.txt)
   Generated/           Tiles, AnimationClips, Animator Controllers, Prefabs (criados pelo GameBuilder)
   Scenes/              MainMenu, Level1-4, GameOver, Victory
-  Scripts/
+  Scripts/             todo o código no namespace SugarRushGirl
+    Core/              GameConstants (tags, layers, cenas, nomes de sons)
     Player/            PlayerController
     Enemies/           EnemyPatrol (cupcake), GhostEnemy
     Gameplay/          Collectible, MovingPlatform, BouncePad, Checkpoint, LevelGoal, SparkleFX
     Managers/          GameManager, AudioManager, LevelInfo
     Camera/            CameraFollow, ParallaxLayer
     UI/                HUDController, MainMenu, EndScreen
-    Tools/             AutoShot (prints automáticos para documentação)
-    Editor/            GameBuilder (monta tudo a partir dos assets e mapas)
+    Tools/             AutoShot e AutoTest (prints e testes automáticos), SimulatedInput, DevReport
+    Editor/            GameBuilder, AssetFactory, SceneFactory, UIFactory, LevelDefinitions
 Tools/                 scripts Python que geram sprites, áudio e mapas
 Screenshots/           prints das telas e fases
 ```
@@ -93,6 +94,17 @@ Screenshots/           prints das telas e fases
 
 Para editar uma fase, altere o mapa em `Assets/Levels/levelN.txt` (a legenda está em `Tools/gen_levels.py`)
 e rode o passo 2 de novo.
+
+## Testes automáticos
+
+O executável aceita dois modos de verificação, que gravam os resultados em `Screenshots/` ao lado do `.exe`:
+
+```powershell
+.\SugarRushGirl.exe -autotest   # 17 testes de jogabilidade (andar, pular, escada, pulo duplo, plataformas...)
+.\SugarRushGirl.exe -autoshot   # tira os prints de todas as telas e fases
+```
+
+O último resultado está em [`Screenshots/autotest_log.txt`](Screenshots/autotest_log.txt).
 
 ## Prints
 

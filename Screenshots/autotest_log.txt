@@ -1,5 +1,5 @@
-PASSOU  Andar (1s ~5 un.)  dx=4,87
-PASSOU  Correr com Shift (1s ~8,5 un.)  dx=7,87
+PASSOU  Andar (1s ~5 un.)  dx=4,69
+PASSOU  Correr com Shift (1s ~8,5 un.)  dx=8,18
 PASSOU  Altura do pulo (~2,7 tiles)  h=2,56
 PASSOU  Voltou ao chão após o pulo  y=3,50
 PASSOU  Coletar estrela (+1 e +10 pts)  stars=2
@@ -9,8 +9,8 @@ PASSOU  Escalar a escada até o topo da torre  pos=(19.99, 9.50, 0.00)
 PASSOU  Pegar o Laço Mágico libera o pulo duplo  
 PASSOU  Pulo duplo sobe a parede de 4 tiles  pos=(46.10, 7.50, 0.00)
 PASSOU  Gelatina lança a personagem para o alto  altura máx=10,15
-PASSOU  Personagem acompanha a plataforma móvel  plataforma dx=-2,23, personagem dx=-2,23
-PASSOU  Elevador de marshmallow sobe com a personagem  altura máx=11,00
+PASSOU  Personagem acompanha a plataforma móvel  plataforma dx=-2,22, personagem dx=-2,22
+PASSOU  Elevador de marshmallow sobe com a personagem  altura máx=11,02
 PASSOU  Pirulito da fase 1 leva para Level2  cena=Level2
 PASSOU  Pirulito da fase 2 leva para Level3  cena=Level3
 PASSOU  Pirulito da fase 3 leva para Level4  cena=Level4

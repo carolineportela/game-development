@@ -163,7 +163,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d0c69c30e90eff419d2b34652e17a7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Collectible
+  m_EditorClassIdentifier: Assembly-CSharp::SugarRushGirl.Collectible
   type: 0
   bobAmplitude: 0.08
   bobSpeed: 3

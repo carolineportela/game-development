@@ -1,38 +1,47 @@
 using UnityEngine;
 
-/// <summary>
-/// Dados da fase atual: número, nome, dica inicial, música, altura de queda (kill zone)
-/// e contagem de gemas. Existe um por cena de fase.
-/// </summary>
-public class LevelInfo : MonoBehaviour
+namespace SugarRushGirl
 {
-    public static LevelInfo Current { get; private set; }
-
-    public int levelNumber = 1;
-    public string levelName = "Vale do Chocolate";
-    [TextArea(2, 4)] public string hint;
-    public string music = "music_level";
-    [Tooltip("Abaixo desta altura a personagem perde uma vida")]
-    public float killY = -3f;
-    public bool startsWithDoubleJump;
-    public float levelWidth = 100f;
-
-    public int GemsTotal { get; private set; }
-    public int GemsCollected { get; set; }
-
-    void Awake()
+    public class LevelInfo : MonoBehaviour
     {
-        Current = this;
-        GameManager.Instance.BeginLevel(this);
-        int enemy = LayerMask.NameToLayer("Enemy");
-        Physics2D.IgnoreLayerCollision(enemy, enemy, true);   // cupcakes atravessam uns aos outros
+        public static LevelInfo Current { get; private set; }
 
-        foreach (var c in FindObjectsByType<Collectible>(FindObjectsSortMode.None))
-            if (c.type == CollectibleType.Gem) GemsTotal++;
-    }
+        [SerializeField] int levelNumber = 1;
+        [SerializeField] string levelName = "Vale do Chocolate";
+        [SerializeField, TextArea(2, 4)] string hint;
+        [SerializeField] string music = Music.Level;
+        [SerializeField] float killY = -3f;
+        [SerializeField] bool startsWithDoubleJump;
+        [SerializeField] float levelWidth = 100f;
 
-    void Start()
-    {
-        AudioManager.Instance.PlayMusic(music);
+        public int LevelNumber => levelNumber;
+        public string LevelName => levelName;
+        public string Hint => hint;
+        public float KillY => killY;
+        public bool StartsWithDoubleJump => startsWithDoubleJump;
+        public float LevelWidth => levelWidth;
+        public int GemsTotal { get; private set; }
+        public int GemsCollected { get; private set; }
+
+        void Awake()
+        {
+            Current = this;
+            GameManager.Instance.BeginLevel(this);
+
+            int enemyLayer = LayerMask.NameToLayer(Layers.Enemy);
+            Physics2D.IgnoreLayerCollision(enemyLayer, enemyLayer, true);
+
+            foreach (var item in FindObjectsByType<Collectible>(FindObjectsSortMode.None))
+                if (item.Type == CollectibleType.Gem) GemsTotal++;
+        }
+
+        void Start() => AudioManager.Instance.PlayMusic(music);
+
+        void OnDestroy()
+        {
+            if (Current == this) Current = null;
+        }
+
+        public void RegisterGem() => GemsCollected++;
     }
 }

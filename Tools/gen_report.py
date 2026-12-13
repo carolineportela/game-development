@@ -432,11 +432,11 @@ def sec7():
           [5.2 * cm, 10.8 * cm])
     P("Trechos de código", h2)
     P("Leitura da entrada e pulo com <i>jump buffer</i> e <i>coyote time</i> (PlayerController.cs):")
-    code_block(read_snippet("Assets/Scripts/Player/PlayerController.cs", "void TryJump()", 21) or "// ver PlayerController.cs")
+    code_block(read_snippet("Assets/Scripts/Player/PlayerController.cs", "void TryJump()", 20) or "// ver PlayerController.cs")
     P("Coleta de itens com gatilho e verificação de tag (Collectible.cs):")
-    code_block(read_snippet("Assets/Scripts/Gameplay/Collectible.cs", "void OnTriggerEnter2D", 16) or "// ver Collectible.cs")
+    code_block(read_snippet("Assets/Scripts/Gameplay/Collectible.cs", "void OnTriggerEnter2D", 8) or "// ver Collectible.cs")
     P("Aterrissagem suave com Raycast2D e limite de velocidade de queda (PlayerController.cs):")
-    code_block(read_snippet("Assets/Scripts/Player/PlayerController.cs", "lowestAirVelocity = Mathf.Min", 10) or "// ver PlayerController.cs")
+    code_block(read_snippet("Assets/Scripts/Player/PlayerController.cs", "float ApplyAirPhysics", 10) or "// ver PlayerController.cs")
 
 
 def sec8():

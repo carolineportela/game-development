@@ -150,6 +150,6 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 771c42b1fa8e61642970faafbc4504e2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Checkpoint
+  m_EditorClassIdentifier: Assembly-CSharp::SugarRushGirl.Checkpoint
   inactiveSprite: {fileID: 21300000, guid: 34198cae9cdcefb48b23854f383233d5, type: 3}
   activeSprite: {fileID: 21300000, guid: 8a4e71cbb0ed78d4690bd3cae9abd1d9, type: 3}

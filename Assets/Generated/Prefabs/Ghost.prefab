@@ -191,7 +191,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f2a1f801929f2384890ed5c115ad3f69, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GhostEnemy
+  m_EditorClassIdentifier: Assembly-CSharp::SugarRushGirl.GhostEnemy
   patrolDistance: 2.5
   patrolSpeed: 1.2
   chaseRange: 5

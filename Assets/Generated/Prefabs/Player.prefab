@@ -193,7 +193,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c19878d4107ed884c97e261db8bb43cb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  m_EditorClassIdentifier: Assembly-CSharp::SugarRushGirl.PlayerController
   walkSpeed: 5
   runSpeed: 8.5
   acceleration: 70

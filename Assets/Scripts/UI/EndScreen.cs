@@ -1,43 +1,49 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Telas de Fim de Jogo e Vitória: mostra o resumo da partida.</summary>
-public class EndScreen : MonoBehaviour
+namespace SugarRushGirl
 {
-    public bool victory;
-    public Text statsText;
-
-    void Start()
+    public class EndScreen : MonoBehaviour
     {
-        var gm = GameManager.Instance;
-        var audio = AudioManager.Instance;
-        audio.StopMusic();
-        audio.Play(victory ? "level_complete" : "game_over", 0f);
-        if (victory) Invoke(nameof(StartMusic), 2.5f);
+        [SerializeField] bool victory;
+        [SerializeField] Text statsText;
+        [SerializeField] float musicDelay = 2.5f;
 
-        statsText.text =
-            $"Pontuação: {gm.Score}\n" +
-            $"Estrelas: {gm.Stars}     Gemas: {gm.Gems}\n" +
-            $"Cupcakes derrotados: {gm.EnemiesDefeated}\n" +
-            (gm.NewRecord ? "NOVO RECORDE!" : $"Recorde: {gm.HighScore}");
-    }
+        void Start()
+        {
+            var audio = AudioManager.Instance;
+            audio.StopMusic();
+            audio.Play(victory ? Sfx.LevelComplete : Sfx.GameOver, 0f);
+            if (victory) Invoke(nameof(StartMenuMusic), musicDelay);
+            statsText.text = BuildSummary(GameManager.Instance);
+        }
 
-    void StartMusic() => AudioManager.Instance.PlayMusic("music_menu");
+        static string BuildSummary(GameManager gm)
+        {
+            string record = gm.NewRecord ? "NOVO RECORDE!" : $"Recorde: {gm.HighScore}";
+            return $"Pontuação: {gm.Score}\n" +
+                   $"Estrelas: {gm.Stars}     Gemas: {gm.Gems}\n" +
+                   $"Cupcakes derrotados: {gm.EnemiesDefeated}\n" +
+                   record;
+        }
 
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Return)) PlayAgain();
-    }
+        void StartMenuMusic() => AudioManager.Instance.PlayMusic(Music.Menu);
 
-    public void PlayAgain()
-    {
-        AudioManager.Instance.Play("click", 0f);
-        GameManager.Instance.NewGame();
-    }
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Return)) PlayAgain();
+        }
 
-    public void BackToMenu()
-    {
-        AudioManager.Instance.Play("click", 0f);
-        GameManager.Instance.GoToMenu();
+        public void PlayAgain()
+        {
+            AudioManager.Instance.Play(Sfx.Click, 0f);
+            GameManager.Instance.NewGame();
+        }
+
+        public void BackToMenu()
+        {
+            AudioManager.Instance.Play(Sfx.Click, 0f);
+            GameManager.Instance.GoToMenu();
+        }
     }
 }

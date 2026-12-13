@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9620e6334ca9aa49a0d9b6e9df813ff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyPatrol
+  m_EditorClassIdentifier: Assembly-CSharp::SugarRushGirl.EnemyPatrol
   speed: 1.6
   direction: -1
   groundLayers:

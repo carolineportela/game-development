@@ -1,31 +1,35 @@
 using UnityEngine;
 
-/// <summary>Gelatina que lança a Lila para o alto.</summary>
-public class BouncePad : MonoBehaviour
+namespace SugarRushGirl
 {
-    public float bounceForce = 20f;
-    public Sprite idleSprite, squashedSprite;
-
-    SpriteRenderer sr;
-    float squashTimer;
-
-    void Awake() => sr = GetComponent<SpriteRenderer>();
-
-    void OnCollisionEnter2D(Collision2D c)
+    [RequireComponent(typeof(SpriteRenderer))]
+    public class BouncePad : MonoBehaviour
     {
-        var player = c.collider.GetComponent<PlayerController>();
-        if (player != null && player.transform.position.y > transform.position.y + 0.3f)
+        [SerializeField] float bounceForce = 20f;
+        [SerializeField] Sprite idleSprite;
+        [SerializeField] Sprite squashedSprite;
+
+        const float SquashDuration = 0.15f;
+        const float TopTolerance = 0.3f;
+
+        SpriteRenderer sr;
+        float squashTimer;
+
+        void Awake() => sr = GetComponent<SpriteRenderer>();
+
+        void OnCollisionEnter2D(Collision2D collision)
         {
+            if (!collision.collider.TryGetComponent(out PlayerController player)) return;
+            if (player.transform.position.y <= transform.position.y + TopTolerance) return;
+
             player.Bounce(bounceForce);
             sr.sprite = squashedSprite;
-            squashTimer = 0.15f;
+            squashTimer = SquashDuration;
         }
-    }
 
-    void Update()
-    {
-        if (squashTimer > 0f)
+        void Update()
         {
+            if (squashTimer <= 0f) return;
             squashTimer -= Time.deltaTime;
             if (squashTimer <= 0f) sr.sprite = idleSprite;
         }

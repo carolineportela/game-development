@@ -1,65 +1,67 @@
 using UnityEngine;
 
-public enum CollectibleType { Star, Gem, Heart, MagicBow }
-
-/// <summary>
-/// Item coletável. Ao encostar na Lila (OnTriggerEnter2D + CompareTag) soma no
-/// GameManager, toca um som, solta brilhos e some.
-/// </summary>
-public class Collectible : MonoBehaviour
+namespace SugarRushGirl
 {
-    public CollectibleType type = CollectibleType.Star;
-    public float bobAmplitude = 0.08f;
-    public float bobSpeed = 3f;
+    public enum CollectibleType { Star, Gem, Heart, MagicBow }
 
-    Vector3 basePosition;
-    bool taken;
-
-    void Start() => basePosition = transform.position;
-
-    void Update()
+    [RequireComponent(typeof(Collider2D))]
+    public class Collectible : MonoBehaviour
     {
-        // flutua de leve para chamar atenção
-        transform.position = basePosition + Vector3.up * Mathf.Sin(Time.time * bobSpeed + basePosition.x) * bobAmplitude;
-    }
+        [SerializeField] CollectibleType type = CollectibleType.Star;
+        [SerializeField] float bobAmplitude = 0.08f;
+        [SerializeField] float bobSpeed = 3f;
 
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        if (taken || !other.CompareTag("Player")) return;
-        taken = true;
+        const string MagicBowMessage = "Você recuperou o LAÇO MÁGICO!\nAperte ESPAÇO no ar para dar um PULO DUPLO.";
 
-        var gm = GameManager.Instance;
-        var audio = AudioManager.Instance;
-        Color color = Color.white;
+        public CollectibleType Type => type;
 
-        switch (type)
+        Vector3 basePosition;
+        bool collected;
+
+        void Start() => basePosition = transform.position;
+
+        void Update()
         {
-            case CollectibleType.Star:
-                gm.AddStar();
-                audio.Play("star");
-                color = new Color(1f, 0.9f, 0.3f);
-                break;
-            case CollectibleType.Gem:
-                gm.AddGem();
-                if (LevelInfo.Current != null) LevelInfo.Current.GemsCollected++;
-                audio.Play("gem");
-                color = new Color(0.75f, 0.5f, 1f);
-                break;
-            case CollectibleType.Heart:
-                gm.AddLife();
-                audio.Play("heart", 0f);
-                color = new Color(1f, 0.4f, 0.5f);
-                break;
-            case CollectibleType.MagicBow:
-                gm.UnlockDoubleJump();
-                audio.Play("powerup", 0f);
-                color = new Color(1f, 0.5f, 0.8f);
-                if (HUDController.Instance != null)
-                    HUDController.Instance.ShowMessage("Você recuperou o LAÇO MÁGICO!\nAperte ESPAÇO no ar para dar um PULO DUPLO.", 6f);
-                break;
+            float offset = Mathf.Sin(Time.time * bobSpeed + basePosition.x) * bobAmplitude;
+            transform.position = basePosition + Vector3.up * offset;
         }
 
-        SparkleFX.Burst(transform.position, color, type == CollectibleType.Star ? 6 : 14);
-        Destroy(gameObject);
+        void OnTriggerEnter2D(Collider2D other)
+        {
+            if (collected || !other.CompareTag(Tags.Player)) return;
+            collected = true;
+
+            Color color = ApplyEffect();
+            SparkleFX.Burst(transform.position, color, type == CollectibleType.Star ? 6 : 14);
+            Destroy(gameObject);
+        }
+
+        Color ApplyEffect()
+        {
+            var gm = GameManager.Instance;
+            var audio = AudioManager.Instance;
+
+            switch (type)
+            {
+                case CollectibleType.Gem:
+                    gm.AddGem();
+                    if (LevelInfo.Current != null) LevelInfo.Current.RegisterGem();
+                    audio.Play(Sfx.Gem);
+                    return new Color(0.75f, 0.5f, 1f);
+                case CollectibleType.Heart:
+                    gm.AddLife();
+                    audio.Play(Sfx.Heart, 0f);
+                    return new Color(1f, 0.4f, 0.5f);
+                case CollectibleType.MagicBow:
+                    gm.UnlockDoubleJump();
+                    audio.Play(Sfx.PowerUp, 0f);
+                    if (HUDController.Instance != null) HUDController.Instance.ShowMessage(MagicBowMessage, 6f);
+                    return new Color(1f, 0.5f, 0.8f);
+                default:
+                    gm.AddStar();
+                    audio.Play(Sfx.Star);
+                    return new Color(1f, 0.9f, 0.3f);
+            }
+        }
     }
 }

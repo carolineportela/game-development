@@ -178,7 +178,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 69635485865e4094a9d1ce8922c7f350, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MovingPlatform
+  m_EditorClassIdentifier: Assembly-CSharp::SugarRushGirl.MovingPlatform
   offset: {x: 5, y: 0, z: 0}
   speed: 2
   waitTime: 0.6

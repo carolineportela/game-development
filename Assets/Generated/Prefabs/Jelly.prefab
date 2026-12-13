@@ -150,7 +150,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 18bb654a665513c4f94287143b58e223, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BouncePad
+  m_EditorClassIdentifier: Assembly-CSharp::SugarRushGirl.BouncePad
   bounceForce: 20
   idleSprite: {fileID: 21300000, guid: 22d4d4e1d10115e4487b8421eaeefa41, type: 3}
   squashedSprite: {fileID: 21300000, guid: b5d08d8209e04234bb6f93be2f1088c8, type: 3}

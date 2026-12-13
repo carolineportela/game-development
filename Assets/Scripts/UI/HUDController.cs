@@ -2,119 +2,148 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// HUD da fase: vidas, estrelas, gemas, pontos, nome da fase, mensagens,
-/// tela de pausa (Esc/P) e aviso de fase concluída.
-/// </summary>
-public class HUDController : MonoBehaviour
+namespace SugarRushGirl
 {
-    public static HUDController Instance { get; private set; }
-
-    public Text livesText, starsText, gemsText, scoreText, levelText, messageText, completeText;
-    public GameObject doubleJumpIcon, pausePanel, completePanel;
-
-    int lastLives = -1, lastStars = -1, lastGems = -1;
-    float messageTimer;
-
-    void Awake()
+    public class HUDController : MonoBehaviour
     {
-        Instance = this;
-        pausePanel.SetActive(false);
-        completePanel.SetActive(false);
-        SetAlpha(messageText, 0f);
-    }
+        public static HUDController Instance { get; private set; }
 
-    void Start()
-    {
-        var level = LevelInfo.Current;
-        if (level != null)
+        [Header("Counters")]
+        [SerializeField] Text livesText;
+        [SerializeField] Text starsText;
+        [SerializeField] Text gemsText;
+        [SerializeField] Text scoreText;
+        [SerializeField] Text levelText;
+        [SerializeField] GameObject doubleJumpIcon;
+
+        [Header("Messages")]
+        [SerializeField] Text messageText;
+        [SerializeField] float hintDuration = 7f;
+
+        [Header("Panels")]
+        [SerializeField] GameObject pausePanel;
+        [SerializeField] GameObject completePanel;
+        [SerializeField] Text completeText;
+
+        const float PunchDuration = 0.25f;
+        const float PunchStrength = 0.45f;
+
+        int lastLives = -1, lastStars = -1, lastGems = -1;
+        float messageTimer;
+        Outline messageOutline;
+
+        public bool IsPaused => pausePanel.activeSelf;
+
+        void Awake()
         {
-            levelText.text = $"Fase {level.levelNumber} - {level.levelName}";
-            if (!string.IsNullOrEmpty(level.hint)) ShowMessage(level.hint, 7f);
+            Instance = this;
+            messageOutline = messageText.GetComponent<Outline>();
+            pausePanel.SetActive(false);
+            completePanel.SetActive(false);
+            SetMessageAlpha(0f);
         }
-    }
 
-    void Update()
-    {
-        var gm = GameManager.Instance;
-        var level = LevelInfo.Current;
-        int gemsInLevel = level != null ? level.GemsCollected : gm.Gems;
-
-        UpdateCounter(livesText, gm.Lives, ref lastLives, "x " + gm.Lives);
-        UpdateCounter(starsText, gm.Stars, ref lastStars, gm.Stars.ToString());
-        UpdateCounter(gemsText, gemsInLevel, ref lastGems, level != null ? $"{gemsInLevel}/{level.GemsTotal}" : gemsInLevel.ToString());
-        scoreText.text = "Pontos " + gm.Score.ToString("D6");
-        doubleJumpIcon.SetActive(gm.HasDoubleJump);
-
-        if (messageTimer > 0f)
+        void OnDestroy()
         {
+            if (Instance == this) Instance = null;
+        }
+
+        void Start()
+        {
+            var level = LevelInfo.Current;
+            if (level == null) return;
+            levelText.text = $"Fase {level.LevelNumber} - {level.LevelName}";
+            if (!string.IsNullOrEmpty(level.Hint)) ShowMessage(level.Hint, hintDuration);
+        }
+
+        void Update()
+        {
+            RefreshCounters();
+            FadeMessage();
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) TogglePause();
+        }
+
+        void RefreshCounters()
+        {
+            var gm = GameManager.Instance;
+            var level = LevelInfo.Current;
+            int gems = level != null ? level.GemsCollected : gm.Gems;
+            string gemsLabel = level != null ? $"{gems}/{level.GemsTotal}" : gems.ToString();
+
+            UpdateCounter(livesText, gm.Lives, ref lastLives, $"x {gm.Lives}");
+            UpdateCounter(starsText, gm.Stars, ref lastStars, gm.Stars.ToString());
+            UpdateCounter(gemsText, gems, ref lastGems, gemsLabel);
+            scoreText.text = $"Pontos {gm.Score:D6}";
+            doubleJumpIcon.SetActive(gm.HasDoubleJump);
+        }
+
+        void UpdateCounter(Text label, int value, ref int lastValue, string display)
+        {
+            if (value == lastValue) return;
+            label.text = display;
+            if (lastValue != -1) StartCoroutine(Punch(label.transform));
+            lastValue = value;
+        }
+
+        IEnumerator Punch(Transform target)
+        {
+            for (float t = 0f; t < PunchDuration; t += Time.unscaledDeltaTime)
+            {
+                target.localScale = Vector3.one * (1f + PunchStrength * Mathf.Sin(t / PunchDuration * Mathf.PI));
+                yield return null;
+            }
+            target.localScale = Vector3.one;
+        }
+
+        public void ShowMessage(string message, float duration = 3f)
+        {
+            messageText.text = message;
+            messageTimer = duration;
+            SetMessageAlpha(1f);
+        }
+
+        void FadeMessage()
+        {
+            if (messageTimer <= 0f) return;
             messageTimer -= Time.unscaledDeltaTime;
-            SetAlpha(messageText, Mathf.Clamp01(messageTimer));
+            SetMessageAlpha(Mathf.Clamp01(messageTimer));
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) TogglePause();
-    }
-
-    /// <summary>Atualiza um contador e faz ele "pular" (feedback visual) quando o valor muda.</summary>
-    void UpdateCounter(Text text, int value, ref int last, string display)
-    {
-        if (value == last) return;
-        text.text = display;
-        if (last != -1) StartCoroutine(Punch(text.transform));
-        last = value;
-    }
-
-    IEnumerator Punch(Transform t)
-    {
-        const float duration = 0.25f;
-        float elapsed = 0f;
-        while (elapsed < duration)
+        void SetMessageAlpha(float alpha)
         {
-            elapsed += Time.unscaledDeltaTime;
-            t.localScale = Vector3.one * (1f + 0.45f * Mathf.Sin(elapsed / duration * Mathf.PI));
-            yield return null;
+            Color c = messageText.color;
+            c.a = alpha;
+            messageText.color = c;
+            if (messageOutline == null) return;
+            Color oc = messageOutline.effectColor;
+            oc.a = alpha;
+            messageOutline.effectColor = oc;
         }
-        t.localScale = Vector3.one;
-    }
 
-    public void ShowMessage(string message, float duration = 3f)
-    {
-        messageText.text = message;
-        messageTimer = duration;
-        SetAlpha(messageText, 1f);
-    }
+        public void TogglePause()
+        {
+            if (completePanel.activeSelf) return;
+            bool paused = !pausePanel.activeSelf;
+            pausePanel.SetActive(paused);
+            Time.timeScale = paused ? 0f : 1f;
+            AudioManager.Instance.Play(Sfx.Click, 0f);
+        }
 
-    static void SetAlpha(Text t, float a)
-    {
-        var c = t.color; c.a = a; t.color = c;
-        var outline = t.GetComponent<Outline>();
-        if (outline != null) { var oc = outline.effectColor; oc.a = a; outline.effectColor = oc; }
-    }
+        public void Resume()
+        {
+            if (IsPaused) TogglePause();
+        }
 
-    // ---------------- Pausa ----------------
-    public void TogglePause()
-    {
-        if (completePanel.activeSelf) return;
-        bool paused = !pausePanel.activeSelf;
-        pausePanel.SetActive(paused);
-        Time.timeScale = paused ? 0f : 1f;
-        AudioManager.Instance.Play("click", 0f);
-    }
+        public void BackToMenu()
+        {
+            AudioManager.Instance.Play(Sfx.Click, 0f);
+            GameManager.Instance.GoToMenu();
+        }
 
-    public void Resume()
-    {
-        if (pausePanel.activeSelf) TogglePause();
-    }
-
-    public void BackToMenu()
-    {
-        AudioManager.Instance.Play("click", 0f);
-        GameManager.Instance.GoToMenu();
-    }
-
-    public void ShowLevelComplete()
-    {
-        completePanel.SetActive(true);
-        completeText.text = "Fase concluída!\n+200 pontos";
+        public void ShowLevelComplete()
+        {
+            completePanel.SetActive(true);
+            completeText.text = "Fase concluída!\n+200 pontos";
+        }
     }
 }

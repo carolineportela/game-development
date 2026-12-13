@@ -1,26 +1,28 @@
-/// <summary>
-/// Entrada "falsa" usada apenas pelo teste automático (AutoTest). No jogo normal fica desligada.
-/// </summary>
-public static class SimulatedInput
+namespace SugarRushGirl
 {
-    public static bool Active;
-    public static float X, Y;
-    public static bool Run;
-    static bool jump;
-
-    public static void PressJump() => jump = true;
-
-    public static bool ConsumeJump()
+    public static class SimulatedInput
     {
-        bool j = jump;
-        jump = false;
-        return j;
-    }
+        public static bool Active { get; set; }
+        public static float X { get; set; }
+        public static float Y { get; set; }
+        public static bool Run { get; set; }
 
-    public static void Reset()
-    {
-        X = Y = 0f;
-        Run = false;
-        jump = false;
+        static bool jumpRequested;
+
+        public static void PressJump() => jumpRequested = true;
+
+        public static bool ConsumeJump()
+        {
+            bool requested = jumpRequested;
+            jumpRequested = false;
+            return requested;
+        }
+
+        public static void Reset()
+        {
+            X = Y = 0f;
+            Run = false;
+            jumpRequested = false;
+        }
     }
 }
